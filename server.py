@@ -170,8 +170,15 @@ def _render_summary(logged_in_club):
 @app.route('/book/<competition>/<club>')
 @login_required
 def book(competition, club, logged_in_club):
-    foundClub = [c for c in clubs if c['name'] == club][0]
-    foundCompetition = [c for c in competitions if c['name'] == competition][0]
+    found_clubs = [c for c in clubs if c['name'] == club]
+    found_competitions = [c for c in competitions if c['name'] == competition]
+
+    if not found_clubs or not found_competitions:
+        flash("Something went wrong-please try again")
+        return redirect(url_for('showSummary'))
+
+    foundClub = found_clubs[0]
+    foundCompetition = found_competitions[0]
 
     redirect_response = require_own_club(foundClub, logged_in_club)
     if redirect_response:
@@ -181,29 +188,25 @@ def book(competition, club, logged_in_club):
         flash('This competition has already taken place.')
         return redirect(url_for('showSummary'))
 
-    if foundClub and foundCompetition:
-        already_booked = get_places_already_booked(foundClub, foundCompetition)
-        max_places = min(
-            MAX_PLACES_PER_CLUB - already_booked,
-            int(foundCompetition['numberOfPlaces']),
-            int(foundClub['points']),
+    already_booked = get_places_already_booked(foundClub, foundCompetition)
+    max_places = min(
+        MAX_PLACES_PER_CLUB - already_booked,
+        int(foundCompetition['numberOfPlaces']),
+        int(foundClub['points']),
+    )
+    if max_places <= 0:
+        flash(
+            f'Cannot book more than {MAX_PLACES_PER_CLUB} places per competition '
+            f'for your club.'
         )
-        if max_places <= 0:
-            flash(
-                f'Cannot book more than {MAX_PLACES_PER_CLUB} places per competition '
-                f'for your club.'
-            )
-            return redirect(url_for('showSummary'))
-        return render_template(
-            'booking.html',
-            club=foundClub,
-            competition=foundCompetition,
-            max_places=max_places,
-            already_booked=already_booked,
-        )
-
-    flash("Something went wrong-please try again")
-    return redirect(url_for('showSummary'))
+        return redirect(url_for('showSummary'))
+    return render_template(
+        'booking.html',
+        club=foundClub,
+        competition=foundCompetition,
+        max_places=max_places,
+        already_booked=already_booked,
+    )
 
 
 @app.route('/purchasePlaces', methods=['GET', 'POST'])

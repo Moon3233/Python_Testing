@@ -34,6 +34,12 @@ class TestBookRoute:
         )
         assert b"Cannot book more than 12" in response.data
 
+    def test_book_invalid_competition_shows_error(self, logged_in_client):
+        response = logged_in_client.get(
+            "/book/Unknown Competition/Test Club A", follow_redirects=True
+        )
+        assert b"Something went wrong-please try again" in response.data
+
 
 class TestPurchaseGet:
     def test_get_purchase_without_login_redirects_to_index(self, client):
