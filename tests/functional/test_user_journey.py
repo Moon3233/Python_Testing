@@ -30,9 +30,8 @@ class TestFullSecretaryJourney:
             data={"club": "Test Club A", "competition": "Future Comp", "places": "4"},
             follow_redirects=True,
         )
-        html = purchase.get_data(as_text=True)
-        assert "4 places purchased" in html
-        assert "Points available: 11" in html
+        assert b"4 places purchased" in purchase.data
+        assert b"Points available: 11" in purchase.data
 
         # 5. Déconnexion
         client.get("/logout")

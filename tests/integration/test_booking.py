@@ -62,9 +62,8 @@ class TestPurchasePost:
 
     def test_valid_purchase_confirms_and_deducts(self, logged_in_client):
         response = self._purchase(logged_in_client, "Future Comp", 3)
-        html = response.get_data(as_text=True)
-        assert "3 places purchased" in html
-        assert "Points available: 12" in html  # 15 - 3
+        assert b"3 places purchased" in response.data
+        assert b"Points available: 12" in response.data  # 15 - 3
 
     def test_purchase_with_invalid_number_is_rejected(self, logged_in_client):
         response = self._purchase(logged_in_client, "Future Comp", "abc")
@@ -92,6 +91,5 @@ class TestClubsPointsBoard:
 
     def test_board_lists_all_clubs(self, client):
         response = client.get("/clubsPoints")
-        html = response.get_data(as_text=True)
-        assert "Test Club A" in html
-        assert "Test Club B" in html
+        assert b"Test Club A" in response.data
+        assert b"Test Club B" in response.data
