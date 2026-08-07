@@ -1,11 +1,5 @@
 """
-Fixtures partagées pour toute la suite de tests.
-
-L'application charge clubs.json et competitions.json au moment de l'import et
-modifie ces listes en mémoire (déduction de points/places). Pour garantir des
-tests déterministes et isolés, on remplace ces données globales par des jeux
-de test contrôlés avant chaque test, et on réinitialise le compteur de
-réservations cumulées.
+Fixtures partagées pour la suite de tests.
 """
 import pytest
 
@@ -37,9 +31,12 @@ def competitions_data():
     ]
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def setup_data(clubs_data, competitions_data, monkeypatch):
-    """Remplace les données globales du serveur et réinitialise les compteurs."""
+    """
+    Remplace les listes globales du serveur et réinitialise les compteurs.
+    Activé automatiquement uniquement dans integration/ et functional/.
+    """
     monkeypatch.setattr(server_module, "clubs", clubs_data)
     monkeypatch.setattr(server_module, "competitions", competitions_data)
     server_module.club_competition_bookings.clear()
@@ -55,7 +52,7 @@ def client():
 
 
 @pytest.fixture
-def logged_in_client(client):
+def logged_in_client(client, setup_data):
     """Client déjà authentifié en tant que Test Club A."""
     client.post("/showSummary", data={"email": "a@test.com"})
     return client
